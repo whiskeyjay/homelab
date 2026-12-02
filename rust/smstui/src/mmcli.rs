@@ -105,10 +105,10 @@ pub fn get_modem_info(modem_index: u32) -> Result<ModemInfo> {
             model = val.trim().to_string();
         } else if let Some(val) = value_part.strip_prefix("own:") {
             own_number = val.trim().to_string();
-        } else if let Some(val) = value_part.strip_prefix("state:") {
-            if state.is_empty() {
-                state = val.trim().to_string();
-            }
+        } else if let Some(val) = value_part.strip_prefix("state:")
+            && state.is_empty()
+        {
+            state = val.trim().to_string();
         }
     }
 

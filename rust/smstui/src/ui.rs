@@ -552,7 +552,7 @@ fn draw_confirm_delete_message(frame: &mut Frame, app: &App) {
 
     let text = vec![
         Line::from(""),
-        Line::from(format!("  Delete this message?")),
+        Line::from("  Delete this message?".to_string()),
         Line::from(Span::styled(
             format!("  \"{}\"", preview),
             Style::default().fg(Color::White).italic(),
@@ -827,7 +827,7 @@ fn cursor_position_wrapped(text: &str, byte_cursor: usize, width: usize) -> (usi
         if line_w == 0 {
             visual_row += 1;
         } else {
-            visual_row += (line_w + width - 1) / width;
+            visual_row += line_w.div_ceil(width);
         }
     }
 
@@ -890,7 +890,7 @@ fn sms_segment_info(text: &str) -> Span<'static> {
     let segments = if effective_len <= single_limit {
         1
     } else {
-        (effective_len + multi_limit - 1) / multi_limit
+        effective_len.div_ceil(multi_limit)
     };
 
     let encoding = if gsm7 { "GSM" } else { "UCS-2" };

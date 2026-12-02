@@ -172,10 +172,10 @@ impl App {
             // Process any background results (non-blocking)
             self.process_bg_results();
 
-            if event::poll(Duration::from_millis(250))? {
-                if let Event::Key(key) = event::read()? {
-                    self.handle_key(key);
-                }
+            if event::poll(Duration::from_millis(250))?
+                && let Event::Key(key) = event::read()?
+            {
+                self.handle_key(key);
             }
 
             // Auto-refresh when no dialog/popup is active
@@ -525,15 +525,13 @@ impl App {
                 self.selected_message = self.conversations[self.selected_conversation]
                     .messages.len().saturating_sub(1);
             }
-            KeyCode::PageDown => {
-                if !self.conversations.is_empty() {
-                    let page = 10;
-                    self.selected_conversation = (self.selected_conversation + page)
-                        .min(self.conversations.len() - 1);
-                    self.scroll_offset = u16::MAX;
-                    self.selected_message = self.conversations[self.selected_conversation]
-                        .messages.len().saturating_sub(1);
-                }
+            KeyCode::PageDown if !self.conversations.is_empty() => {
+                let page = 10;
+                self.selected_conversation = (self.selected_conversation + page)
+                    .min(self.conversations.len() - 1);
+                self.scroll_offset = u16::MAX;
+                self.selected_message = self.conversations[self.selected_conversation]
+                    .messages.len().saturating_sub(1);
             }
             _ => {}
         }
