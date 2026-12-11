@@ -7,7 +7,7 @@ WORKDIR /minecraft
 RUN yum install -y udev wget && yum clean all
 
 # Download the Minecraft server jar
-RUN wget -O server.jar https://piston-data.mojang.com/v1/objects/33680f5f2ac32864d6d7cf5e56a705fdb3e05f4c/server.jar
+RUN wget -O server.jar https://piston-data.mojang.com/v1/objects/61082a6d523bb729ae1e775a0c3c74bdee576c27/server.jar
 
 # Accept the EULA
 RUN echo "eula=true" > eula.txt
