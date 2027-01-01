@@ -12,7 +12,39 @@
     - name: apt upgrade
       apt:
         upgrade: yes
+      register: apt_upgrade
 
     - name: apt autoremove
       apt:
         autoremove: true
+
+    - name: check whether a reboot is required
+      stat:
+        path: /var/run/reboot-required
+      register: reboot_required
+
+    # Debian and Raspberry Pi OS may not create the reboot-required file,
+    # so also reboot if this run installed a kernel.
+    - name: decide whether to reboot
+      set_fact:
+        needs_reboot: >-
+          {{ reboot_required.stat.exists or
+          apt_upgrade.stdout | default('') is search('Setting up (linux-image-|raspberrypi-kernel)') }}
+
+    - name: reboot if required
+      reboot:
+      when:
+        - needs_reboot | bool
+        - "'semaphore_host' not in group_names"
+
+# Semaphore runs this playbook from a container on this host, so reboot it last,
+# and with a delay so that the job can finish first.
+- name: Reboot the Semaphore container host
+  hosts: semaphore_host
+  become: true
+  gather_facts: false
+
+  tasks:
+    - name: schedule reboot in 1 minute if required
+      command: shutdown -r +1
+      when: needs_reboot | bool
